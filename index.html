@@ -1,0 +1,444 @@
+<!doctype html>
+<!-- 
+  FILE: index.html
+  PURPOSE: The semantic structure for the "Beat ADD" dashboard.
+  
+  STRUCTURAL DECISIONS:
+  1. Semantic Footer: Uses <tfoot> with [data-total] attributes for the JS-driven 
+     efficiency summaries.
+  2. Dialog API: Leverages the native <dialog> element for focus intent modals, 
+     ensuring built-in accessibility (ARIA) and backdrop support.
+  3. Script Deferral: Logic is loaded with 'defer' to ensure the DOM is fully 
+     constructed before traversal scripts attempt to bind listeners.
+-->
+<!-- 
+  PURPOSE: The structural blueprint for the "Beat ADD" Time Tracker.
+  DESIGN DECISION: Uses semantic HTML5 and custom data-attributes to create 
+  a "DOM-as-Database" model where the JS can easily read and write state.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Beat ADD!</title>
+    <!-- LOGIC: CSS loaded first to prevent Flash of Unstyled Content (FOUC) -->
+    <link rel="stylesheet" href="beat-add-0-styles.css" />
+    <!-- LOGIC: 'defer' ensures scripts execute only after the full DOM is parsed -->
+    <script src="beat-add-0.js" defer></script>
+    <script src="alarm.js" defer></script>
+    <script src="siren.js" defer></script>
+    <link rel="icon" href="favicon.ico" />
+  </head>
+  <body>
+    <section id="track-learning">
+      <fieldset>
+        <legend>Tracking my Time</legend>
+        <!-- 
+          DESIGN DECISION: Radio buttons serve as the Task Switcher. 
+          The 'value' of each input must match the 'data-total' attributes in 
+          the footer exactly for the Running Totals logic to function.
+        -->
+        <div>
+          <input
+            type="radio"
+            id="study"
+            name="category"
+            value="study"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="study">study</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="break"
+            name="category"
+            value="break"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="break">break</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="chores"
+            name="category"
+            value="chores"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="chores">chores</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="eat"
+            name="category"
+            value="eat"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="eat">eat</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="cook"
+            name="category"
+            value="cook"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="cook">cook</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="exercise"
+            name="category"
+            value="exercise"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="exercise">exercise</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="dog"
+            name="category"
+            value="dog"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="dog">dog</label>
+        </div>
+        <div class="container">
+          <input
+            type="radio"
+            id="wrestling"
+            name="category"
+            value="wrestling"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="wrestling">wrestling</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="legal-case"
+            name="category"
+            value="legal-case"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="legal case">legal case</label>
+        </div>
+        <div>
+          <!-- LOGIC: 'Beat ADD' value here matches data-total='Beat ADD' in footer -->
+          <input
+            type="radio"
+            id="prototyping"
+            name="category"
+            value="Beat ADD"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="prototyping">prototyping Beat ADD</label>
+        </div>
+        <div>
+          <input
+            type="radio"
+            id="stop"
+            name="category"
+            value="stop"
+            onchange="handleRadioChange(this)"
+          />
+          <label for="stop">stop</label>
+        </div>
+      </fieldset>
+      <p id="statusLine" aria-live="polite">Status: idle</p>
+    </section>
+
+    <!-- PHASE 1: activity-duration-modal -->
+    <dialog id="activity-duration-modal">
+      <h2>Estimate how much time for this next task!</h2>
+
+      <!-- Alarm Time -->
+      <div style="margin-bottom: 10px">
+        <label for="alarmTime">Minutes:</label>
+        <input type="number" id="alarmTime" min="1" max="180" />
+      </div>
+
+      <!-- Preset Timers -->
+      <div id="presetTimerContainer" style="margin-bottom: 10px">
+        <h4>Preset Timers</h4>
+        <button class="presetBtn" data-min="5">5 min</button>
+        <button class="presetBtn" data-min="10">10 min</button>
+        <button class="presetBtn" data-min="15">15 min</button>
+        <button class="presetBtn" data-min="25">25 min</button>
+      </div>
+
+      <!-- Nudge Interval -->
+      <div id="nudgeContainer" style="margin-bottom: 10px">
+        <h4>Nudge Every:</h4>
+        <select id="nudgeInterval">
+          <option value="1">1 min</option>
+          <option value="5">5 min</option>
+          <option value="10">10 min</option>
+          <option value="15">15 min</option>
+          <option value="20">20 min</option>
+          <option value="30">30 min</option>
+        </select>
+      </div>
+
+      <!-- Buttons -->
+      <div style="display: flex; gap: 10px; margin-top: 10px">
+        <button id="setUnlockBtn">Set & Unlock</button>
+        <button id="closeActivityDurationModal">Cancel</button>
+      </div>
+    </dialog>
+
+    <dialog id="extend-modal">
+      <h3>Extend Activity</h3>
+
+      <div style="margin-bottom: 10px">
+        <button class="extend-preset" data-min="5">+5</button>
+        <button class="extend-preset" data-min="10">+10</button>
+        <button class="extend-preset" data-min="15">+15</button>
+      </div>
+
+      <div style="margin-bottom: 10px">
+        <label for="extend-custom">Custom minutes:</label>
+        <input id="extend-custom" type="number" min="1" step="1" />
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 10px">
+        <button id="extend-confirm">Confirm</button>
+        <button id="extend-cancel">Cancel</button>
+      </div>
+    </dialog>
+    <!-- CHECK-IN PROMPT (kept from old alarm-clock-ui) -->
+    <div
+      id="check-in-prompt"
+      style="
+        display: none;
+        background: #f8f9fa;
+        border: 2px solid #2f3542;
+        padding: 10px;
+        margin-top: 10px;
+      "
+    >
+      <p>Maintaining Flow Momentum?</p>
+      <button onclick="confirmFlow()">Yes</button>
+      <button id="snooze-btn" onclick="snoozeNudge()">Snooze (5m)</button>
+    </div>
+
+    <!-- COUNTDOWN DISPLAY (kept from old alarm-clock-ui) -->
+    <div
+      id="countdown-container"
+      style="display: none; font-weight: bold; margin-top: 10px"
+    >
+      <button id="stopBtn">Stop Alarm</button>
+      <button id="extendBtn">Extend</button>
+      Time Remaining: <span id="countdown-timer">00:00</span>
+    </div>
+
+    <div class="container-clock-table">
+      <!-- 
+  PURPOSE: User-initiated session reset.
+  DESIGN DECISION: Placed outside the table to avoid cluttering the data view.
+  LOGIC: Triggers the clearSession() function to wipe local storage and the UI.
+-->
+      <div style="margin-bottom: 20px">
+        <button
+          id="clear-session-btn"
+          onclick="clearSession()"
+          style="
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          Clear Day & Start Fresh
+        </button>
+
+        <!-- 
+  PURPOSE: Data Portability.
+  DESIGN DECISION: Placed next to the Clear button to encourage a "Save then Clear" workflow.
+  LOGIC: Triggers exportToCSV() to generate a downloadable file from the current table state.
+-->
+        <button
+          id="export-csv-btn"
+          onclick="exportToCSV()"
+          style="
+            background-color: #2ed573;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+          "
+        >
+          Export to CSV (Excel)
+        </button>
+      </div>
+
+      <!-- LOGIC: Explicit audio unlocking button for 2026 browser safety -->
+      <button onclick="document.getElementById('alarmAudio').play()">
+        Test Alarm
+      </button>
+
+      <!-- 
+        PURPOSE: Media assets.
+        LOGIC: 'alarmAudio' is the task-end sound; 'silentUnlocker' is a 
+        silent file played on user-click to authorize the audio context.
+      -->
+      <audio id="activity-duration-alarm" loop style="display: none">
+        <source src="audio/get-back-on-track.mp3" type="audio/mpeg" />
+      </audio>
+      <audio id="silentUnlocker" style="display: none">
+        <source src="audio/500-milliseconds-of-silence.mp3" type="audio/mpeg" />
+      </audio>
+      <audio id="ask-focusing-nudge" style="display: none">
+        <source src="audio/zapsplat.mp3" type="audio/mpeg" />
+      </audio>
+      <section>
+        <table id="table">
+          <caption id="caption-id"></caption>
+          <thead>
+            <tr>
+              <th scope="col">start time</th>
+              <th scope="col">end time</th>
+              <th scope="col">activity done</th>
+              <th scope="col">duration</th>
+              <th scope="col">what exactly?</th>
+            </tr>
+          </thead>
+          <!-- LOGIC: Dynamically populated by addRow() in beat-add-0.js -->
+          <tbody id="tableBody"></tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="2">total time spent in</th>
+            </tr>
+
+            <tr>
+              <th scope="row" colspan="2">study</th>
+              <td data-total="study"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">break</th>
+              <td data-total="break"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">exercise</th>
+              <td data-total="exercise"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">chores</th>
+              <td data-total="chores"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">wrestling</th>
+              <td data-total="wrestling"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">dog</th>
+              <td data-total="dog"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">prototyping</th>
+              <td data-total="Beat ADD"></td>
+            </tr>
+            <tr>
+              <th scope="row" colspan="2">gap</th>
+              <td data-total="gap"></td>
+            </tr>
+
+            <tr style="border-top: 2px solid #2f3542">
+              <th scope="row" colspan="2" style="color: #2f3542">
+                FLOW MOMENTUM
+              </th>
+              <td id="live-focus-score" style="font-size: 1.1rem">0%</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <section id="workflow-documentation" class="doc-container">
+          <h3>System Design Review: The ADD Workflow</h3>
+          <div class="doc-section">
+            <p>
+              <strong>1. Hydration:</strong> Upon opening the app, yesterday’s
+              unfinished work or a crash-recovery session is automatically
+              restored via <code>loadFromLocalStorage</code>.
+            </p>
+            <p>
+              <strong>2. Intent:</strong> When you select an activity, the
+              <code>alarm.js</code> logic forces a timed intent, requiring you
+              to set a specific focus limit.
+            </p>
+            <p>
+              <strong>3. Persistence:</strong> Every row added, edited, or
+              deleted is auto-saved to <code>localStorage</code>, ensuring data
+              integrity.
+            </p>
+            <p>
+              <strong>4. Closing the Loop:</strong> At the end of the session,
+              use <strong>Export to CSV</strong> to archive your data, then
+              <strong>Clear Day</strong> to reset the state for tomorrow.
+            </p>
+          </div>
+
+          <h3>Technical Verification</h3>
+          <div class="doc-section">
+            <p>
+              <strong>Comma Safety:</strong> The
+              <code>rowData.push('"${text}"')</code> logic is critical. By
+              wrapping fields in double quotes, we prevent commas in your
+              "Notes" from breaking the Excel column structure.
+            </p>
+            <p>
+              <strong>Blob URL:</strong> We utilize
+              <code>URL.createObjectURL</code> to generate the download locally.
+              This keeps your data private and ensures no data leaks memory
+              after the download completes.
+            </p>
+
+            <section class="doc-container focus-logic-box">
+              <h3>The 2026 Focus Dashboard Logic</h3>
+              <div class="doc-section">
+                <p>
+                  <strong>The "Focus" Definition:</strong> In the
+                  <code>focusCategories</code> array, I included
+                  <em>study</em> and <em>prototyping</em>. If you add new radio
+                  buttons (like "coding"), simply add them to that array in
+                  <code>beat-add-0.js</code> to update your score.
+                </p>
+
+                <p>
+                  <strong>Cognitive Reinforcement:</strong> The color-coding
+                  logic (<span class="score-green">Green for >70%</span>,
+                  <span class="score-orange">Orange for >40%</span>,
+                  <span class="score-red">Red for below</span>) provides an
+                  immediate psychological cue. It turns your day into a "game"
+                  where the goal is to keep the console log green.
+                </p>
+
+                <p>
+                  <strong>Accuracy:</strong> By using
+                  <code>(productiveMs / dayTotalMs)</code>, we are measuring
+                  your <strong>"Focus Density."</strong> Breaks and Gaps are
+                  natural, but they lower this specific score, providing a
+                  gentle push to return to focus tasks sooner.
+                </p>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <!-- Footer / credits -->
+    <footer style="margin-top: 20px; font-size: 0.9rem; color: #666">
+      <p>Beat ADD Time Tracker — built for focused work.</p>
+    </footer>
+
+    <!-- Scripts are loaded with defer in the head to ensure DOM readiness -->
+  </body>
+</html>
