@@ -359,79 +359,38 @@
             </tr>
           </tfoot>
         </table>
-
         <section id="workflow-documentation" class="doc-container">
-          <h3>System Design Review: The ADD Workflow</h3>
-          <div class="doc-section">
-            <p>
-              <strong>1. Hydration:</strong> Upon opening the app, yesterday’s
-              unfinished work or a crash-recovery session is automatically
-              restored via <code>loadFromLocalStorage</code>.
-            </p>
-            <p>
-              <strong>2. Intent:</strong> When you select an activity, the
-              <code>alarm.js</code> logic forces a timed intent, requiring you
-              to set a specific focus limit.
-            </p>
-            <p>
-              <strong>3. Persistence:</strong> Every row added, edited, or
-              deleted is auto-saved to <code>localStorage</code>, ensuring data
-              integrity.
-            </p>
-            <p>
-              <strong>4. Closing the Loop:</strong> At the end of the session,
-              use <strong>Export to CSV</strong> to archive your data, then
-              <strong>Clear Day</strong> to reset the state for tomorrow.
-            </p>
-          </div>
+  <h3>How to Use Beat ADD</h3>
 
-          <h3>Technical Verification</h3>
-          <div class="doc-section">
-            <p>
-              <strong>Comma Safety:</strong> The
-              <code>rowData.push('"${text}"')</code> logic is critical. By
-              wrapping fields in double quotes, we prevent commas in your
-              "Notes" from breaking the Excel column structure.
-            </p>
-            <p>
-              <strong>Blob URL:</strong> We utilize
-              <code>URL.createObjectURL</code> to generate the download locally.
-              This keeps your data private and ensures no data leaks memory
-              after the download completes.
-            </p>
+  <div class="doc-section">
+    <p><strong>1. Start Your Day:</strong> When you open the app, any unfinished work from yesterday automatically loads. You can continue where you left off or clear the day to start fresh.</p>
 
-            <section class="doc-container focus-logic-box">
-              <h3>The 2026 Focus Dashboard Logic</h3>
-              <div class="doc-section">
-                <p>
-                  <strong>The "Focus" Definition:</strong> In the
-                  <code>focusCategories</code> array, I included
-                  <em>study</em> and <em>prototyping</em>. If you add new radio
-                  buttons (like "coding"), simply add them to that array in
-                  <code>beat-add-0.js</code> to update your score.
-                </p>
+    <p><strong>2. Choose an Activity:</strong> Select what you're about to do (study, exercise, chores, legal work, etc.). This sets your intention and prepares the timer.</p>
 
-                <p>
-                  <strong>Cognitive Reinforcement:</strong> The color-coding
-                  logic (<span class="score-green">Green for >70%</span>,
-                  <span class="score-orange">Orange for >40%</span>,
-                  <span class="score-red">Red for below</span>) provides an
-                  immediate psychological cue. It turns your day into a "game"
-                  where the goal is to keep the console log green.
-                </p>
+    <p><strong>3. Set a Focus Timer:</strong> Pick how long you want to focus. The timer keeps you accountable and helps you stay on track.</p>
 
-                <p>
-                  <strong>Accuracy:</strong> By using
-                  <code>(productiveMs / dayTotalMs)</code>, we are measuring
-                  your <strong>"Focus Density."</strong> Breaks and Gaps are
-                  natural, but they lower this specific score, providing a
-                  gentle push to return to focus tasks sooner.
-                </p>
-              </div>
-            </section>
-          </div>
-        </section>
-      </section>
+    <p><strong>4. Track Your Work:</strong> Each activity you complete becomes a row in your daily log. You can edit or delete rows at any time.</p>
+
+    <p><strong>5. Stay Motivated:</strong> The dashboard shows your live Focus Score — a percentage of how much of your day has been productive. Green means you're in a strong focus zone.</p>
+
+    <p><strong>6. End of Day:</strong> When you're done, export your log as a CSV file to save your progress. Then tap <strong>Clear Day</strong> to reset for tomorrow.</p>
+  </div>
+
+  <h3>How Your Focus Score Works</h3>
+  <div class="doc-section">
+    <p><strong>Productive Time:</strong> Activities like study, prototyping, exercise, and legal work count toward your score.</p>
+
+    <p><strong>Breaks & Gaps:</strong> These are normal, but they lower your score. The goal is not perfection — it's awareness.</p>
+
+    <p><strong>Color Feedback:</strong> 
+      <span class="score-green">Green = strong focus</span>, 
+      <span class="score-orange">Orange = moderate</span>, 
+      <span class="score-red">Red = needs attention</span>.
+    </p>
+
+    <p><strong>Why It Works:</strong> The score helps you see your day as a pattern, not a judgment. Small improvements compound over time.</p>
+  </div>
+</section>
     </div>
 
     <!-- Footer / credits -->
